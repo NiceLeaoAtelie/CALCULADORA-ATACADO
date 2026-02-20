@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atacado CNC - Paulo</title>
+    <style>
+        :root {
+            --primaria: #1a237e;
+            --secundaria: #0d47a1;
+            --sucesso: #2e7d32;
+            --perigo: #c62828;
+            --fundo: #f8f9fa;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--fundo); padding: 15px; margin: 0; display: flex; justify-content: center; }
+        .container { max-width: 500px; width: 100%; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: var(--primaria); margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        
+        label { display: block; font-size: 12px; font-weight: bold; color: #666; margin-top: 15px; text-transform: uppercase; }
+        input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; transition: 0.3s; }
+        input:focus { border-color: var(--secundaria); outline: none; background: #f0f7ff; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .card-info { background: #f1f3f4; padding: 15px; border-radius: 10px; margin-top: 20px; }
+        .item-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+        .valor-destaque { font-weight: bold; color: var(--primaria); }
+
+        .box-total { background: var(--primaria); color: white; padding: 20px; border-radius: 12px; text-align: center; margin-top: 20px; }
+        .box-total small { opacity: 0.8; font-size: 12px; text-transform: uppercase; }
+        .box-total div { font-size: 32px; font-weight: bold; margin: 5px 0; }
+        
+        .alerta { background: #ffebee; color: var(--perigo); padding: 10px; border-radius: 8px; text-align: center; font-size: 13px; font-weight: bold; margin-top: 15px; display: none; }
+        
+        .btn-whats { background: #25d366; color: white; border: none; padding: 18px; width: 100%; border-radius: 10px; margin-top: 20px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s; }
+        .btn-whats:hover { background: #128c7e; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚀 Calculadora Atacado</h2>
+
+    <label>Preço de Varejo (R$):</label>
+    <input type="number" id="v_varejo" placeholder="Ex: 150.00" oninput="calcularAtacado()">
+
+    <label>Custo Real da Peça (R$):</label>
+    <input type="number" id="v_custo" placeholder="Soma de mat + maq + mo" oninput="calcularAtacado()">
+
+    <div class="grid">
+        <div>
+            <label>Quantidade:</label>
+            <input type="number" id="v_qtd" value="10" oninput="calcularAtacado()">
+        </div>
+        <div>
+            <label>Desconto (%):</label>
+            <input type="number" id="v_desc" value="10" oninput="calcularAtacado()">
+        </div>
+    </div>
+
+    <div id="alerta_prejuizo" class="alerta">⚠️ ATENÇÃO: PREÇO ABAIXO DO CUSTO!</div>
+
+    <div class="card-info">
+        <div class="item-info">
+            <span>Preço Unit. Atacado:</span>
+            <span id="res_unit" class="valor-destaque">R$ 0,00</span>
+        </div>
+        <div class="item-info">
+            <span>Lucro Unitário:</span>
+            <span id="res_lucro_uni" style="color: var(--sucesso); font-weight: bold;">R$ 0,00</span>
+        </div>
+        <div class="item-info">
+            <span>Margem de Lucro:</span>
+            <span id="res_margem_final" class="valor-destaque">0%</span>
+        </div>
+    </div>
+
+    <div class="box-total">
+        <small>Total do Pedido</small>
+        <div id="res_total_pedido">R$ 0,00</div>
+        <small>Lucro Líquido Total: <span id="res_lucro_total">R$ 0,00</span></small>
+    </div>
+
+    <button class="btn-whats" onclick="copiarOrcamento()">📋 COPIAR ORÇAMENTO</button>
+</div>
+
+<script>
+    function calcularAtacado() {
+        const varejo = parseFloat(document.getElementById('v_varejo').value) || 0;
+        const custo = parseFloat(document.getElementById('v_custo').value) || 0;
+        const qtd = parseInt(document.getElementById('v_qtd').value) || 1;
+        const descPorcentagem = (parseFloat(document.getElementById('v_desc').value) || 0) / 100;
+
+        // Cálculos
+        const precoAtacado = varejo * (1 - descPorcentagem);
+        const lucroUni = precoAtacado - custo;
+        const totalPedido = precoAtacado * qtd;
+        const lucroTotal = lucroUni * qtd;
+        const margemFinal = precoAtacado > 0 ? (lucroUni / precoAtacado) * 100 : 0;
+
+        // Alerta de segurança
+        const alerta = document.getElementById('alerta_prejuizo');
+        if (precoAtacado < custo && custo > 0) {
+            alerta.style.display = 'block';
+        } else {
+            alerta.style.display = 'none';
+        }
+
+        // Formatação
+        const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        document.getElementById('res_unit').innerText = f(precoAtacado);
+        document.getElementById('res_lucro_uni').innerText = f(lucroUni);
+        document.getElementById('res_margem_final').innerText = margemFinal.toFixed(1) + "%";
+        document.getElementById('res_total_pedido').innerText = f(totalPedido);
+        document.getElementById('res_lucro_total').innerText = f(lucroTotal);
+    }
+
+    function copiarOrcamento() {
+        const varejo = document.getElementById('v_varejo').value;
+        const atacado = document.getElementById('res_unit').innerText;
+        const qtd = document.getElementById('v_qtd').value;
+        const total = document.getElementById('res_total_pedido').innerText;
+
+        const texto = `*ORÇAMENTO ATACADO CNC* 🛠️\n\n` +
+                      `▪️ *Preço Varejo:* R$ ${varejo}\n` +
+                      `▪️ *Quantidade:* ${qtd} peças\n` +
+                      `--- \n` +
+                      `✅ *Preço Unit. Atacado:* ${atacado}\n` +
+                      `💰 *VALOR TOTAL:* ${total}\n\n` +
+                      `_Condição especial para fechamento imediato!_`;
+
+        navigator.clipboard.writeText(texto);
+        alert("Orçamento copiado! Agora é só colar no WhatsApp do cliente.");
+    }
+
+    // Inicializa
+    calcularAtacado();
+</script>
+
+</body>
+</html>
